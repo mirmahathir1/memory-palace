@@ -7,15 +7,16 @@ import SceneViewer from './components/SceneViewer.vue';
 // `scale` converts the model's units to the viewer's centimetres.
 // `doubleSided` is for models whose walls are flat sheets with no thickness.
 const MODELS = [
-  { id: 'house', name: 'House', scale: 100, doubleSided: true },
   { id: 'SLC_home', name: 'SLC Home', scale: 1 },
+  { id: 'house', name: 'House', scale: 100, doubleSided: true },
 ];
+const BASE_URL = import.meta.env.BASE_URL;
 
 const selectedId = ref(MODELS[0].id);
 const model = computed(() => MODELS.find(({ id }) => id === selectedId.value));
 const loadingText = () => `Loading ${model.value.name}…`;
 
-const night = ref(false);
+const night = ref(true);
 const status = ref(loadingText());
 const locked = ref(false);
 
@@ -37,9 +38,9 @@ function onError(err) {
 <template>
   <SceneViewer
     :key="model.id"
-    :model-url="`/models/${model.id}/${model.id}.obj`"
-    :material-url="`/models/${model.id}/${model.id}.mtl`"
-    :lights-url="`/lights/${model.id}/lights.json`"
+    :model-url="`${BASE_URL}models/${model.id}/${model.id}.obj`"
+    :material-url="`${BASE_URL}models/${model.id}/${model.id}.mtl`"
+    :lights-url="`${BASE_URL}lights/${model.id}/lights.json`"
     :model-scale="model.scale"
     :double-sided="model.doubleSided"
     :night="night"

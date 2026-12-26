@@ -6,8 +6,8 @@ const TILE_SIZE = 800; // the grass texture covers 8 m × 8 m
 export async function createGround(radius, anisotropy) {
   const loader = new THREE.TextureLoader();
   const [map, normalMap] = await Promise.all([
-    loader.loadAsync('/textures/grass/color.jpg'),
-    loader.loadAsync('/textures/grass/normal.jpg'),
+    loader.loadAsync(`${import.meta.env.BASE_URL}textures/grass/color.jpg`),
+    loader.loadAsync(`${import.meta.env.BASE_URL}textures/grass/normal.jpg`),
   ]);
   map.colorSpace = THREE.SRGBColorSpace;
   for (const texture of [map, normalMap]) {
