@@ -1,0 +1,97 @@
+<script setup>
+import { computed, ref, watch } from 'vue';
+import SceneViewer from './components/SceneViewer.vue';
+
+// Each model lives in public/models/<id>/<id>.obj, with its .mtl alongside,
+// and its point lights in public/lights/<id>/lights.json.
+// `scale` converts the model's units to the viewer's centimetres.
+// `doubleSided` is for models whose walls are flat sheets with no thickness.
+const MODELS = [
+  { id: 'house', name: 'House', scale: 100, doubleSided: true },
+  { id: 'SLC_home', name: 'SLC Home', scale: 1 },
+];
+
+const selectedId = ref(MODELS[0].id);
+const model = computed(() => MODELS.find(({ id }) => id === selectedId.value));
+const loadingText = () => `Loading ${model.value.name}…`;
+
+const night = ref(false);
+const status = ref(loadingText());
+const locked = ref(false);
+
+watch(selectedId, () => {
+  status.value = loadingText();
+  locked.value = false;
+});
+
+function onProgress(percent) {
+  status.value = `${loadingText()} ${percent}%`;
+}
+
+function onError(err) {
+  status.value = 'Failed to load model (see console)';
+  console.error(err);
+}
+</script>
+
+<template>
+  <SceneViewer
+    :key="model.id"
+    :model-url="`/models/${model.id}/${model.id}.obj`"
+    :material-url="`/models/${model.id}/${model.id}.mtl`"
+    :lights-url="`/lights/${model.id}/lights.json`"
+    :model-scale="model.scale"
+    :double-sided="model.doubleSided"
+    :night="night"
+    @progress="onProgress"
+    @loaded="status = ''"
+    @error="onError"
+    @lock-change="locked = $event"
+  />
+  <div class="controls">
+    <select v-model="night" aria-label="Time of day">
+      <option :value="false">Day</option>
+      <option :value="true">Night</option>
+    </select>
+    <select v-model="selectedId" aria-label="Model">
+      <option v-for="{ id, name } in MODELS" :key="id" :value="id">{{ name }}</option>
+    </select>
+  </div>
+  <div v-if="status" class="status">{{ status }}</div>
+  <div v-else-if="!locked" class="status">
+    Click to look around · WASD move · Shift up · Ctrl down · Esc release mouse
+  </div>
+</template>
+
+<style scoped>
+.status {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  pointer-events: none;
+  font: 14px system-ui, sans-serif;
+}
+.controls {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  gap: 8px;
+}
+.controls select {
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 0.55);
+  color: #fff;
+  font: 14px system-ui, sans-serif;
+}
+.controls option {
+  color: #000;
+  background: #fff;
+}
+</style>

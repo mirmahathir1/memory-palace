@@ -1,0 +1,16 @@
+{
+  "lights": [
+    {
+      "name": "Combined room",
+      "position": { "x": 262, "y": 200, "z": 609 },
+      "color": "#ffd9a8",
+      "intensity": 40
+    },
+    {
+      "name": "Bedroom",
+      "position": { "x": 843, "y": 200, "z": 609 },
+      "color": "#ffd9a8",
+      "intensity": 25
+    }
+  ]
+}

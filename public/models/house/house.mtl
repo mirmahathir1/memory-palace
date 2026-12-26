@@ -1,0 +1,60 @@
+newmtl limewash_wall
+Kd 1.0000 1.0000 1.0000
+Ks 0 0 0
+d 1
+illum 1
+map_Kd textures/limewash.jpg
+
+newmtl wood_frame
+Kd 1.0000 1.0000 1.0000
+Ks 0 0 0
+d 1
+illum 1
+map_Kd textures/wood.jpg
+
+newmtl glass
+Kd 0.7843 0.7843 0.7843
+Ks 0 0 0
+d 0.5
+illum 1
+
+newmtl dark_floor
+Kd 0.2000 0.2000 0.2000
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl wood_partition
+Kd 1.0000 1.0000 1.0000
+Ks 0 0 0
+d 1
+illum 1
+map_Kd textures/wood.jpg
+
+newmtl wood_ceiling
+Kd 1.0000 1.0000 1.0000
+Ks 0 0 0
+d 1
+illum 1
+map_Kd textures/wood.jpg
+
+newmtl wood_floor
+Kd 1.0000 1.0000 1.0000
+Ks 0 0 0
+d 1
+illum 1
+map_Kd textures/wood.jpg
+
+newmtl metal_roof
+Kd 1.0000 1.0000 1.0000
+Ks 0 0 0
+d 1
+illum 1
+map_Kd textures/roof.jpg
+
+newmtl plinth
+Kd 0.6000 0.6000 0.6000
+Ks 0 0 0
+d 1
+illum 1
+
