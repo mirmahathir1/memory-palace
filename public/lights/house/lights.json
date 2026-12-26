@@ -1,3 +1,100 @@
 {
-  "lights": []
+  "lights": [
+    {
+      "name": "Front left room",
+      "position": { "x": -470, "y": 260, "z": 0 },
+      "color": "#ffd9a8",
+      "intensity": 30
+    },
+    {
+      "name": "Front centre room",
+      "position": { "x": 0, "y": 260, "z": 0 },
+      "color": "#ffd9a8",
+      "intensity": 30
+    },
+    {
+      "name": "Front right room",
+      "position": { "x": 470, "y": 260, "z": 0 },
+      "color": "#ffd9a8",
+      "intensity": 30
+    },
+    {
+      "name": "Middle far-left room",
+      "position": { "x": -552, "y": 260, "z": -365 },
+      "color": "#ffd9a8",
+      "intensity": 30
+    },
+    {
+      "name": "Middle left room",
+      "position": { "x": -247, "y": 300, "z": -365 },
+      "color": "#ffd9a8",
+      "intensity": 30
+    },
+    {
+      "name": "Stair room",
+      "position": { "x": 213, "y": 300, "z": -365 },
+      "color": "#ffd9a8",
+      "intensity": 40
+    },
+    {
+      "name": "Middle right room",
+      "position": { "x": 552, "y": 260, "z": -365 },
+      "color": "#ffd9a8",
+      "intensity": 30
+    },
+    {
+      "name": "Back left corner room, inner",
+      "position": { "x": -613, "y": 260, "z": -685 },
+      "color": "#ffd9a8",
+      "intensity": 10
+    },
+    {
+      "name": "Back left corner room, outer",
+      "position": { "x": -613, "y": 260, "z": -884 },
+      "color": "#ffd9a8",
+      "intensity": 10
+    },
+    {
+      "name": "Back left room",
+      "position": { "x": -244, "y": 230, "z": -792 },
+      "color": "#ffd9a8",
+      "intensity": 40
+    },
+    {
+      "name": "Back right room",
+      "position": { "x": 370, "y": 230, "z": -792 },
+      "color": "#ffd9a8",
+      "intensity": 40
+    },
+    {
+      "name": "Back annex",
+      "position": { "x": 171, "y": 190, "z": -1082 },
+      "color": "#ffd9a8",
+      "intensity": 12
+    },
+    {
+      "name": "Right annex",
+      "position": { "x": 842, "y": 180, "z": -884 },
+      "color": "#ffd9a8",
+      "intensity": 30
+    },
+    {
+      "name": "Upstairs left bedroom",
+      "position": { "x": -247, "y": 630, "z": -365 },
+      "color": "#ffd9a8",
+      "intensity": 30
+    },
+    {
+      "name": "Upstairs landing",
+      "position": { "x": 0, "y": 630, "z": -300 },
+      "color": "#ffd9a8",
+      "intensity": 15
+    },
+    {
+      "name": "Upstairs right bedroom",
+      "position": { "x": 247, "y": 630, "z": -365 },
+      "color": "#ffd9a8",
+      "intensity": 30
+    }
+  ]
 }

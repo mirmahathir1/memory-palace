@@ -4,7 +4,7 @@ import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { createFpsControls } from './createFpsControls.js';
 import { createGround } from './createGround.js';
 import { createDaySky, createNightSky } from './createSky.js';
-import { loadLights } from './loadLights.js';
+import { loadLights, showNearestLights } from './loadLights.js';
 
 // All distances are in centimetres; `modelScale` converts models in other units.
 const EYE_HEIGHT = 165;
@@ -14,6 +14,10 @@ const GROUND_RADIUS = 20000;
 const SUN_ELEVATION = 45; // degrees above the horizon
 const SUN_AZIMUTH = -30; // degrees from +Z towards +X
 const EXPOSURE = 0.25;
+
+// Every shadowed light takes a texture slot in each material's shader, which GPUs
+// often limit to 16. These are the others: sun shadow, colour map and normal map.
+const RESERVED_TEXTURES = 3;
 
 // The moon takes the sun's place at night, so one light serves as both.
 const DAY = {
@@ -76,6 +80,8 @@ function createSun(direction, target, size, doubleSided) {
   sun.position.copy(target).addScaledVector(direction, size * 2);
   sun.target.position.copy(target);
   sun.castShadow = true;
+  sun.shadow.autoUpdate = false; // nothing moves, so draw it just once
+  sun.shadow.needsUpdate = true;
   sun.shadow.mapSize.setScalar(doubleSided ? 4096 : 2048);
   // Double-sided surfaces also shadow themselves, which shows as stripes without more bias.
   sun.shadow.normalBias = doubleSided ? 4 : 1;
@@ -121,14 +127,14 @@ export function createViewer(
   let ready = false;
   let skies;
   let lights;
+  let roomLights;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = EXPOSURE;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.autoUpdate = false; // nothing moves, so draw shadows just once
-  renderer.shadowMap.needsUpdate = true;
+  const maxRoomLights = renderer.capabilities.maxTextures - RESERVED_TEXTURES;
   renderer.domElement.style.display = 'block';
   container.appendChild(renderer.domElement);
 
@@ -154,6 +160,7 @@ export function createViewer(
     if (camera.position.equals(lastPosition) && camera.quaternion.equals(lastQuaternion)) return;
     lastPosition.copy(camera.position);
     lastQuaternion.copy(camera.quaternion);
+    showNearestLights(roomLights, camera.position, maxRoomLights);
     renderer.render(scene, camera);
   }
 
@@ -186,7 +193,7 @@ export function createViewer(
         if (!disposed && e.total) onProgress?.(Math.round((e.loaded / e.total) * 100));
       }),
       createGround(GROUND_RADIUS, renderer.capabilities.getMaxAnisotropy()),
-      loadLights(lightsUrl),
+      loadLights(lightsUrl, doubleSided),
     ]);
     if (disposed) {
       disposeObject(model);
@@ -217,6 +224,9 @@ export function createViewer(
     // Start standing outside the model, looking at it.
     camera.position.set(center.x + size * 0.6, EYE_HEIGHT, center.z + size);
     camera.lookAt(center.x, EYE_HEIGHT, center.z);
+
+    roomLights = pointLights;
+    showNearestLights(roomLights, camera.position, maxRoomLights);
 
     ready = true;
     renderer.setAnimationLoop(renderFrame);
