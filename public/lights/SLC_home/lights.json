@@ -11,6 +11,12 @@
       "position": { "x": 843, "y": 200, "z": 609 },
       "color": "#ffd9a8",
       "intensity": 25
+    },
+    {
+      "name": "Bathroom",
+      "position": { "x": 387, "y": 200, "z": 328 },
+      "color": "#ffd9a8",
+      "intensity": 12
     }
   ]
 }
