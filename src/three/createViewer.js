@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
-import { createDragControls } from './createDragControls.js';
+import { createFlyControls } from './createFlyControls.js';
 import { createGround } from './createGround.js';
 import { createDaySky, createNightSky } from './createSky.js';
 import { loadLights, showNearestLights } from './loadLights.js';
@@ -140,7 +140,7 @@ export function createViewer(
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, 1, 5, GROUND_RADIUS * 2);
-  const controls = createDragControls(camera, renderer.domElement, {
+  const controls = createFlyControls(camera, renderer.domElement, {
     speed: MOVE_SPEED,
     minHeight: 10,
     onInteract,

@@ -1,4 +1,6 @@
 <script setup>
+import { isTouch } from '../isTouch.js';
+
 const emit = defineEmits(['move']);
 
 const BUTTONS = [
@@ -34,7 +36,9 @@ function press(e, direction) {
       {{ label }}<span class="key"> / {{ key }}</span>
     </button>
   </div>
-  <div class="caption">Drag Screen to look around</div>
+  <div class="caption">
+    {{ isTouch ? 'Drag Screen to look around' : 'Click to look around · Esc to release mouse' }}
+  </div>
 </template>
 
 <style scoped>
@@ -92,7 +96,7 @@ button:active {
   -webkit-user-select: none;
 }
 /* No room for the caption between the buttons, so they sit above it. */
-@media (max-width: 900px) {
+@media (max-width: 1000px) {
   .pad {
     bottom: 50px;
   }

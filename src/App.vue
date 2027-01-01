@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import SceneViewer from './components/SceneViewer.vue';
+import { isTouch } from './isTouch.js';
 
 // Each model lives in public/models/<id>/<id>.obj, with its .mtl alongside,
 // and its point lights in public/lights/<id>/lights.json.
@@ -19,7 +20,7 @@ const loadingText = () => `Loading ${model.value.name}…`;
 const night = ref(true);
 const status = ref(loadingText());
 const showHint = ref(true); // until the camera is first moved
-const hint = window.matchMedia('(hover: none)').matches
+const hint = isTouch
   ? 'Hold a button to move'
   : 'WASD or arrows to move · Shift up · Ctrl down';
 

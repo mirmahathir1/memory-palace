@@ -1,4 +1,7 @@
-import { Euler, MathUtils } from 'three';
+import { Euler } from 'three';
+import { isTouch } from '../isTouch.js';
+import { createDragLook } from './createDragLook.js';
+import { createMouseLook } from './createMouseLook.js';
 
 const DIRECTIONS = {
   forward: ['forward', 1],
@@ -24,50 +27,18 @@ const KEY_DIRECTIONS = {
   ControlRight: 'down',
 };
 
-// Just short of straight up or down, where the heading would become ambiguous.
-const MAX_PITCH = MathUtils.degToRad(89);
-
 /**
- * Fly controls for mouse and touch: drag to look around, WASD or the arrow keys
- * to move horizontally, Shift to rise, Ctrl to descend. On-screen buttons can
- * move the camera too, through `setMoving()`.
+ * Fly controls: WASD or the arrow keys to move horizontally, Shift to rise, Ctrl
+ * to descend. On-screen buttons can move the camera too, through `setMoving()`.
+ * Look around by dragging on touch screens, or like a first-person game elsewhere.
  */
-export function createDragControls(camera, domElement, { speed, minHeight, onInteract }) {
+export function createFlyControls(camera, domElement, { speed, minHeight, onInteract }) {
   const pressed = new Map(); // key code or button -> direction
-  const rotation = new Euler(0, 0, 0, 'YXZ'); // y is the heading, x the pitch
-  let drag = null; // the pointer being dragged, and where it was last seen
+  const rotation = new Euler(0, 0, 0, 'YXZ'); // y is the heading
+  const createLook = isTouch ? createDragLook : createMouseLook;
+  const look = createLook(camera, domElement, { onInteract });
 
   const releaseAll = () => pressed.clear();
-
-  function onPointerDown(e) {
-    // A second finger must not take over from the one already dragging.
-    if (drag || e.button !== 0) return;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    domElement.setPointerCapture(e.pointerId);
-    domElement.style.cursor = 'grabbing';
-    onInteract?.();
-  }
-  function onPointerMove(e) {
-    if (e.pointerId !== drag?.id) return;
-    // Turn by the angle dragged across, so the view follows the pointer.
-    const radiansPerPixel = MathUtils.degToRad(camera.fov) / domElement.clientHeight;
-    rotation.setFromQuaternion(camera.quaternion);
-    rotation.y -= (e.clientX - drag.x) * radiansPerPixel;
-    rotation.x = MathUtils.clamp(
-      rotation.x - (e.clientY - drag.y) * radiansPerPixel,
-      -MAX_PITCH,
-      MAX_PITCH
-    );
-    camera.quaternion.setFromEuler(rotation);
-    drag.x = e.clientX;
-    drag.y = e.clientY;
-  }
-  // Fires however the drag ends: released, cancelled or interrupted.
-  function onLostPointerCapture(e) {
-    if (e.pointerId !== drag?.id) return;
-    drag = null;
-    domElement.style.cursor = 'grab';
-  }
 
   function onKeyDown(e) {
     // macOS swallows keyup events while Cmd is held, which would leave keys stuck.
@@ -84,11 +55,6 @@ export function createDragControls(camera, domElement, { speed, minHeight, onInt
   const onKeyUp = (e) => pressed.delete(e.code);
   const onContextMenu = (e) => e.preventDefault(); // Ctrl+click on macOS
 
-  domElement.style.cursor = 'grab';
-  domElement.style.touchAction = 'none'; // drags look around instead of scrolling the page
-  domElement.addEventListener('pointerdown', onPointerDown);
-  domElement.addEventListener('pointermove', onPointerMove);
-  domElement.addEventListener('lostpointercapture', onLostPointerCapture);
   domElement.addEventListener('contextmenu', onContextMenu);
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
@@ -126,9 +92,7 @@ export function createDragControls(camera, domElement, { speed, minHeight, onInt
       );
     },
     dispose() {
-      domElement.removeEventListener('pointerdown', onPointerDown);
-      domElement.removeEventListener('pointermove', onPointerMove);
-      domElement.removeEventListener('lostpointercapture', onLostPointerCapture);
+      look.dispose();
       domElement.removeEventListener('contextmenu', onContextMenu);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
