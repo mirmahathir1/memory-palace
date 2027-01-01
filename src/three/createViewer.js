@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MTLLoader } from 'three/addons/loaders/MTLLoader.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
-import { createFpsControls } from './createFpsControls.js';
+import { createDragControls } from './createDragControls.js';
 import { createGround } from './createGround.js';
 import { createDaySky, createNightSky } from './createSky.js';
 import { loadLights, showNearestLights } from './loadLights.js';
@@ -105,8 +105,8 @@ function createFill(sunDirection) {
 
 /**
  * Renders an OBJ/MTL model on grass, under a sunny or moonlit sky. Call
- * `setNight()` on the result to switch between them, and `dispose()` to tear
- * it down.
+ * `setNight()` on the result to switch between them, `setMoving()` to move the
+ * camera from on-screen buttons, and `dispose()` to tear it down.
  */
 export function createViewer(
   container,
@@ -120,7 +120,7 @@ export function createViewer(
     onProgress,
     onLoaded,
     onError,
-    onLockChange,
+    onInteract,
   }
 ) {
   let disposed = false;
@@ -140,10 +140,10 @@ export function createViewer(
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, 1, 5, GROUND_RADIUS * 2);
-  const controls = createFpsControls(camera, renderer.domElement, {
+  const controls = createDragControls(camera, renderer.domElement, {
     speed: MOVE_SPEED,
     minHeight: 10,
-    onLockChange,
+    onInteract,
   });
 
   let lastTime;
@@ -238,6 +238,7 @@ export function createViewer(
   });
 
   return {
+    setMoving: controls.setMoving,
     setNight(value) {
       night = value;
       if (!ready) return; // start() applies it once loaded

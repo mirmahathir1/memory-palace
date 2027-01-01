@@ -18,11 +18,13 @@ const loadingText = () => `Loading ${model.value.name}…`;
 
 const night = ref(true);
 const status = ref(loadingText());
-const locked = ref(false);
+const showHint = ref(true); // until the camera is first moved
+const hint = window.matchMedia('(hover: none)').matches
+  ? 'Hold a button to move'
+  : 'WASD or arrows to move · Shift up · Ctrl down';
 
 watch(selectedId, () => {
   status.value = loadingText();
-  locked.value = false;
 });
 
 function onProgress(percent) {
@@ -47,7 +49,7 @@ function onError(err) {
     @progress="onProgress"
     @loaded="status = ''"
     @error="onError"
-    @lock-change="locked = $event"
+    @interact="showHint = false"
   />
   <div class="controls">
     <select v-model="night" aria-label="Time of day">
@@ -59,9 +61,7 @@ function onError(err) {
     </select>
   </div>
   <div v-if="status" class="status">{{ status }}</div>
-  <div v-else-if="!locked" class="status">
-    Click to look around · WASD move · Shift up · Ctrl down · Esc release mouse
-  </div>
+  <div v-else-if="showHint" class="status">{{ hint }}</div>
 </template>
 
 <style scoped>
@@ -94,5 +94,13 @@ function onError(err) {
 .controls option {
   color: #000;
   background: #fff;
+}
+/* Phones have no room for the status beside the menus. */
+@media (max-width: 700px) {
+  .status {
+    top: 56px;
+    right: 12px;
+    width: fit-content;
+  }
 }
 </style>

@@ -1,6 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { createViewer } from '../three/createViewer.js';
+import MoveButtons from './MoveButtons.vue';
 
 const props = defineProps({
   modelUrl: { type: String, required: true },
@@ -10,7 +11,7 @@ const props = defineProps({
   doubleSided: { type: Boolean, default: false },
   night: { type: Boolean, default: false },
 });
-const emit = defineEmits(['progress', 'loaded', 'error', 'lock-change']);
+const emit = defineEmits(['progress', 'loaded', 'error', 'interact']);
 
 const container = ref(null);
 let viewer; // deliberately not reactive: Vue proxies break three.js objects
@@ -27,7 +28,7 @@ onMounted(() => {
       onProgress: (percent) => emit('progress', percent),
       onLoaded: () => emit('loaded'),
       onError: (err) => emit('error', err),
-      onLockChange: (locked) => emit('lock-change', locked),
+      onInteract: () => emit('interact'),
     });
   } catch (err) {
     emit('error', err); // e.g. WebGL unavailable
@@ -41,6 +42,7 @@ onBeforeUnmount(() => viewer?.dispose());
 
 <template>
   <div ref="container" class="viewer"></div>
+  <MoveButtons @move="(direction, moving) => viewer?.setMoving(direction, moving)" />
 </template>
 
 <style scoped>
